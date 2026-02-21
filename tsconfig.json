@@ -6,7 +6,7 @@
     "strict": true,
     "outDir": "wwwroot/js",
     "rootDir": "wwwsrc",
-    "lib": ["DOM", "ESNext"],
+    "lib": ["DOM", "ESNext", "WebWorker"],
     "skipLibCheck": true
   },
   "include": ["wwwsrc/**/*.ts"]

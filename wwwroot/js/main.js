@@ -1,3 +1,11 @@
+// Determine tile path based on page and current location (supporting subpaths)
+const isOfflinePage = window.location.pathname.includes('offline.html');
+const tilePath = isOfflinePage ? '/offlinetiles' : '/tiles';
+// Calculate base path (everything before index.html or offline.html)
+const pathParts = window.location.pathname.split('/');
+pathParts.pop(); // Remove filename
+const baseDir = pathParts.join('/');
+const fullTilePath = window.location.origin + baseDir + tilePath;
 const map = new maplibregl.Map({
     container: 'map',
     style: {
@@ -5,7 +13,7 @@ const map = new maplibregl.Map({
         sources: {
             'naturalearth': {
                 type: 'vector',
-                tiles: [window.location.origin + '/tiles/{z}/{x}/{y}.pbf'],
+                tiles: [fullTilePath + '/{z}/{x}/{y}.pbf'],
                 minzoom: 0,
                 maxzoom: 7
             }
@@ -29,7 +37,10 @@ const map = new maplibregl.Map({
                 source: 'naturalearth',
                 'source-layer': 'admin',
                 filter: ['all', ['<=', 'admin_level', 2]],
-                paint: { 'line-color': '#444', 'line-width': 1.2 }
+                paint: {
+                    'line-color': '#444',
+                    'line-width': 1.2
+                }
             },
             {
                 id: 'admin-state',
@@ -37,7 +48,42 @@ const map = new maplibregl.Map({
                 source: 'naturalearth',
                 'source-layer': 'admin',
                 filter: ['all', ['>', 'admin_level', 2]],
-                paint: { 'line-color': '#888', 'line-width': 0.6, 'line-dasharray': [2, 1] }
+                paint: {
+                    'line-color': '#888',
+                    'line-width': 0.6,
+                    'line-dasharray': [2, 1]
+                }
+            },
+            {
+                id: 'country-labels',
+                type: 'symbol',
+                source: 'naturalearth',
+                'source-layer': 'country_label',
+                layout: {
+                    'text-field': '{name}',
+                    'text-size': 12,
+                    'text-transform': 'uppercase'
+                },
+                paint: {
+                    'text-color': '#666',
+                    'text-halo-color': 'rgba(255,255,255,0.8)',
+                    'text-halo-width': 1
+                }
+            },
+            {
+                id: 'place-labels',
+                type: 'symbol',
+                source: 'naturalearth',
+                'source-layer': 'place_label',
+                layout: {
+                    'text-field': '{name}',
+                    'text-size': 11
+                },
+                paint: {
+                    'text-color': '#333',
+                    'text-halo-color': 'rgba(255,255,255,0.8)',
+                    'text-halo-width': 1
+                }
             }
         ]
     },

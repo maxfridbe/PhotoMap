@@ -17,6 +17,7 @@
 
   <Target Name="CompileTypeScript" BeforeTargets="BeforeBuild">
     <Exec Command="tsc" />
+    <Exec Command="mv wwwroot/js/sw.js wwwroot/sw.js" Condition="Exists('wwwroot/js/sw.js')" />
   </Target>
 
   <ItemGroup>

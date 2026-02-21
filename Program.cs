@@ -5,8 +5,15 @@ using System.Reflection;
 var builder = WebApplication.CreateBuilder(args);
 var app = builder.Build();
 
+var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+provider.Mappings[".mbtiles"] = "application/vnd.mapbox-vector-tile";
+provider.Mappings[".pbf"] = "application/x-protobuf";
+
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions
+{
+    ContentTypeProvider = provider
+});
 
 string mbtilesPath = Path.Combine(app.Environment.ContentRootPath, "map.mbtiles");
 
@@ -24,7 +31,9 @@ if (!File.Exists(mbtilesPath))
 }
 
 // Endpoint to serve tiles from MBTiles
-app.MapGet("/tiles/{z}/{x}/{y}.pbf", async (int z, int x, int y, HttpContext context) =>
+app.MapGet("/tiles/{z}/{x}/{y}.pbf", ServeTile);
+
+async Task<IResult> ServeTile(int z, int x, int y, HttpContext context)
 {
     if (!File.Exists(mbtilesPath)) return Results.NotFound();
 
@@ -52,6 +61,6 @@ app.MapGet("/tiles/{z}/{x}/{y}.pbf", async (int z, int x, int y, HttpContext con
     }
 
     return Results.NotFound();
-});
+}
 
 app.Run();
