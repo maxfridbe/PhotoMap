@@ -4,31 +4,93 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PhotoMap</title>
+    <script src="/lib/maplibre-gl.js"></script>
+    <link href="/lib/maplibre-gl.css" rel="stylesheet" />
     <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
-            background-color: #f0f2f5;
-        }
-        .container {
-            text-align: center;
-            background: white;
-            padding: 2rem;
+        body { margin: 0; padding: 0; height: 100vh; overflow: hidden; font-family: sans-serif; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; background: #aacae9; }
+        .overlay {
+            position: absolute;
+            top: 10px; left: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 10px 20px;
             border-radius: 8px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            z-index: 10;
         }
-        h1 { color: #1a73e8; }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h1>PhotoMap</h1>
-        <p>Welcome to your self-hosted PhotoMap application.</p>
-        <p>Running on .NET 10</p>
+    <div class="overlay">
+        <h2 style="margin:0">PhotoMap</h2>
     </div>
+
+    <div id="map"></div>
+
+    <script>
+        const map = new maplibregl.Map({
+            container: 'map',
+            style: {
+                version: 8,
+                sources: {
+                    'openmaptiles': {
+                        type: 'vector',
+                        tiles: [window.location.origin + '/tiles/{z}/{x}/{y}.pbf'],
+                        minzoom: 0,
+                        maxzoom: 6
+                    }
+                },
+                layers: [
+                    {
+                        id: 'background',
+                        type: 'background',
+                        paint: { 'background-color': '#f8f4f0' }
+                    },
+                    {
+                        id: 'water',
+                        type: 'fill',
+                        source: 'openmaptiles',
+                        'source-layer': 'water',
+                        paint: { 'fill-color': '#aacae9' }
+                    },
+                    {
+                        id: 'admin-country',
+                        type: 'line',
+                        source: 'openmaptiles',
+                        'source-layer': 'admin',
+                        filter: ['all', ['==', 'admin_level', 2]],
+                        paint: { 
+                            'line-color': '#555', 
+                            'line-width': 1.2
+                        }
+                    },
+                    {
+                        id: 'admin-state',
+                        type: 'line',
+                        source: 'openmaptiles',
+                        'source-layer': 'admin',
+                        filter: ['all', ['>=', 'admin_level', 3]],
+                        paint: { 
+                            'line-color': '#999', 
+                            'line-width': 0.6
+                        }
+                    },
+                    {
+                        id: 'place-labels',
+                        type: 'symbol',
+                        source: 'openmaptiles',
+                        'source-layer': 'place',
+                        layout: {
+                            'text-field': '{name}',
+                            'text-size': 11
+                        },
+                        paint: { 'text-color': '#333' }
+                    }
+                ]
+            },
+            center: [0, 20],
+            zoom: 2
+        });
+    </script>
 </body>
 </html>
