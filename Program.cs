@@ -45,7 +45,7 @@ app.MapGet("/tiles/{z}/{x}/{y}.pbf", async (int z, int x, int y, HttpContext con
     {
         var data = reader.GetStream(0);
         var bytes = new byte[data.Length];
-        await data.ReadAsync(bytes, 0, (int)data.Length);
+        await data.ReadExactlyAsync(bytes);
         
         context.Response.Headers.ContentEncoding = "gzip";
         return Results.File(bytes, "application/x-protobuf");

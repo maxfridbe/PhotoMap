@@ -10,6 +10,15 @@
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.3" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <TypeScriptCompileBlocked>false</TypeScriptCompileBlocked>
+    <TypeScriptToolsVersion>Latest</TypeScriptToolsVersion>
+  </PropertyGroup>
+
+  <Target Name="CompileTypeScript" BeforeTargets="BeforeBuild">
+    <Exec Command="tsc" />
+  </Target>
+
   <ItemGroup>
     <EmbeddedResource Include="map.mbtiles">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
