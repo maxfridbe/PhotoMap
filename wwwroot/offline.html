@@ -5,8 +5,20 @@
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PhotoMap (Offline Mode)</title>
-    <script src="/lib/maplibre-gl.js"></script>
-    <link href="/lib/maplibre-gl.css" rel="stylesheet" />
+    <script>
+        // Fix for GitHub Pages subfolders
+        if (window.location.hostname.includes('github.io')) {
+            const pathParts = window.location.pathname.split('/');
+            // If the path is /PhotoMap/wwwroot/offline.html, the base is /PhotoMap/wwwroot/
+            // We find the index of the last part and keep everything before it
+            const base = pathParts.slice(0, pathParts.length - 1).join('/') + '/';
+            const baseTag = document.createElement('base');
+            baseTag.href = base;
+            document.head.appendChild(baseTag);
+        }
+    </script>
+    <script src="lib/maplibre-gl.js"></script>
+    <link href="lib/maplibre-gl.css" rel="stylesheet" />
     <style>
         body { 
             margin: 0; padding: 0; height: 100vh; display: flex;
@@ -67,6 +79,6 @@
     </div>
 
     <!-- External loader to avoid inline script CSP issues -->
-    <script src="/js/loader.js"></script>
+    <script src="js/loader.js"></script>
 </body>
 </html>

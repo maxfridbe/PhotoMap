@@ -1,11 +1,5 @@
-// Determine tile path based on page and current location (supporting subpaths)
 const isOfflinePage = window.location.pathname.includes('offline.html');
-const tilePath = isOfflinePage ? '/offlinetiles' : '/tiles';
-// Calculate base path (everything before index.html or offline.html)
-const pathParts = window.location.pathname.split('/');
-pathParts.pop(); // Remove filename
-const baseDir = pathParts.join('/');
-const fullTilePath = window.location.origin + baseDir + tilePath;
+const tilePath = isOfflinePage ? 'offlinetiles' : 'tiles';
 const map = new maplibregl.Map({
     container: 'map',
     style: {
@@ -13,7 +7,7 @@ const map = new maplibregl.Map({
         sources: {
             'naturalearth': {
                 type: 'vector',
-                tiles: [fullTilePath + '/{z}/{x}/{y}.pbf'],
+                tiles: [window.location.origin + window.location.pathname.replace(/\/[^\/]+$/, '/') + tilePath + '/{z}/{x}/{y}.pbf'],
                 minzoom: 0,
                 maxzoom: 7
             }

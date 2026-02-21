@@ -2,6 +2,8 @@
 
 A self-hosted, offline-capable photo mapping application powered by .NET 10, MapLibre GL JS, and SQLite WASM.
 
+**Live Demo (Offline Mode): [https://maxfridbe.github.io/PhotoMap/wwwroot/offline.html](https://maxfridbe.github.io/PhotoMap/wwwroot/offline.html)**
+
 PhotoMap provides a dual-mode experience: a high-performance **Hosted Mode** using a .NET backend and a **Serverless Offline Mode** that runs entirely in the browser using Service Workers and SQL.js.
 
 ## Features

@@ -4,6 +4,7 @@ if ('serviceWorker' in navigator) {
     const progressBar = document.getElementById('sw-progress-bar');
     const progressContainer = document.getElementById('sw-progress-container');
     
+    // Listen for messages from the Service Worker
     navigator.serviceWorker.addEventListener('message', (event) => {
         if (event.data.type === 'DB_PROGRESS') {
             const percent = event.data.progress;
@@ -22,12 +23,12 @@ if ('serviceWorker' in navigator) {
     });
 
     window.addEventListener('load', () => {
-        // Use relative path for SW
-        navigator.serviceWorker.register('./sw.js').then(registration => {
+        // Use relative path for SW registration
+        navigator.serviceWorker.register('sw.js').then(registration => {
             navigator.serviceWorker.ready.then(() => {
                 const script = document.createElement('script');
                 script.type = 'module';
-                script.src = './js/main.js';
+                script.src = 'js/main.js';
                 document.body.appendChild(script);
             });
         }).catch(err => {

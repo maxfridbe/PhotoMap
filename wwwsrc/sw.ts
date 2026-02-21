@@ -1,13 +1,13 @@
 /// <reference lib="webworker" />
 
-// Use relative path for scripts
-importScripts('./lib/sql-wasm.js');
+// Relative path for SQL WASM
+importScripts('lib/sql-wasm.js');
 
 declare const initSqlJs: any;
 
 let db: any = null;
 let initPromise: Promise<any> | null = null;
-const MAP_FILE_URL = './map.mbtiles';
+const MAP_FILE_URL = 'map.mbtiles';
 
 async function broadcastProgress(progress: number, status: string) {
     const clients = await (self as any).clients.matchAll();
@@ -22,12 +22,11 @@ async function initDb() {
 
     initPromise = (async () => {
         try {
-            await broadcastProgress(0, 'Initializing Engine...');
             const SQL = await initSqlJs({
-                locateFile: (file: string) => `./lib/${file}`
+                locateFile: (file: string) => `lib/${file}`
             });
 
-            await broadcastProgress(1, 'Fetching Map Data...');
+            // Relative fetch
             const response = await fetch(MAP_FILE_URL);
             if (!response.ok) throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             
@@ -84,7 +83,6 @@ async function handleTileRequest(url: URL) {
         const database = await initDb();
         const parts = url.pathname.split('/');
         
-        // Find index of 'offlinetiles' to get relative parts
         const idx = parts.indexOf('offlinetiles');
         const z = parseInt(parts[idx + 1]);
         const x = parseInt(parts[idx + 2]);
